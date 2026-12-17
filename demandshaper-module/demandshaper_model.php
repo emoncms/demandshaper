@@ -297,7 +297,10 @@ class DemandShaper
         $profile_length = ($params->end-$params->start)/$params->interval;        
         $combined = false;
         foreach ($config as $config_item) {
-            $name = $config_item->name;
+            // Name is used in an include path, allow word characters only
+            $name = isset($config_item->name) ? $config_item->name : '';
+            if (!is_string($name) || !preg_match('/^\w+$/D', $name)) continue;
+
             if (file_exists($this->dir."/demandshaper/forecasts/$name.php")) {
                 require_once $this->dir."/demandshaper/forecasts/$name.php";
                 

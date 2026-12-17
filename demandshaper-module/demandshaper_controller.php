@@ -97,14 +97,14 @@ function demandshaper_controller()
             return $forecast_list;
                         
         case "forecast":
-            if (isset($_POST['config'])) {
+            if ($session["write"] && isset($_POST['config'])) {
                 $config = json_decode($_POST['config']);
                 return $demandshaper->get_combined_forecast($config,$timezone);
             } 
             break;
             
         case "schedule":
-            if (isset($_POST['config'])) {
+            if ($session["write"] && isset($_POST['config'])) {
                 $config = json_decode($_POST['config']);
                 $combined = $demandshaper->get_combined_forecast($config,$timezone);
                 
@@ -125,7 +125,7 @@ function demandshaper_controller()
             break;
 
         case "timer":
-            if (isset($_POST['config'])) {
+            if ($session["write"] && isset($_POST['config'])) {
                 $timers = json_decode($_POST['config']);
                 
                 $forecast_start = (int) post('forecast_start');
