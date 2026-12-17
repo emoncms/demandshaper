@@ -12,6 +12,6 @@ $result = file_get_contents("https://api.carbonintensity.org.uk/intensity/$start
 $redis->set("demandshaper:carbonintensity",$result);
 print "$start carbonintensity ".strlen($result)."\n";
 
-$result = file_get_contents("https://api.octopus.energy/v1/products/AGILE-18-02-21/electricity-tariffs/E-1R-AGILE-18-02-21-D/standard-unit-rates/");
-$redis->set("demandshaper:octopus",$result);
-print "$start octopus ".strlen($result)."\n";
+//$result = file_get_contents("https://api.octopus.energy/v1/products/AGILE-18-02-21/electricity-tariffs/E-1R-AGILE-18-02-21-D/standard-unit-rates/");
+//$redis->set("demandshaper:octopus",$result);
+//print "$start octopus ".strlen($result)."\n";
