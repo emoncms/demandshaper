@@ -6,6 +6,7 @@ define('EMONCMS_EXEC', 1);
 chdir("/var/www/emoncms");
 require "process_settings.php";
 require "Lib/EmonLogger.php";
+$log = new EmonLogger(__FILE__);
 
 $mysqli = @new mysqli(
     $settings["sql"]["server"],
@@ -16,9 +17,7 @@ $mysqli = @new mysqli(
 );
 if ( $mysqli->connect_error ) {
     $log->error("Can't connect to database, please verify credentials/configuration in settings.php");
-    if ( $display_errors ) {
-        $log->error("Error message: ".$mysqli->connect_error);
-    }
+    $log->error("Error message: ".$mysqli->connect_error);
     die();
 }
 $redis = new Redis();
@@ -42,11 +41,18 @@ $date->setTimezone(new DateTimeZone("Europe/London"));
 
 $start = $date->format('Y-m-d\TH:i\Z');
 $result = file_get_contents("https://api.carbonintensity.org.uk/intensity/$start/fw24h");
-$redis->set("demandshaper:carbonintensity",$result);
-print "$start carbonintensity ".strlen($result)."\n";
+$decoded = $result ? json_decode($result) : null;
+// Keep the last good copy if the request fails or returns no data
+if (!empty($decoded->data)) {
+    $redis->set("demandshaper:carbonintensity",$result);
+    print "$start carbonintensity ".strlen($result)."\n";
+} else {
+    print "$start carbonintensity failed, keeping previous copy\n";
+}
 
 // Octopus caching disabled here: emoncms-remote/demandshaper_controller.php reads
-// demandshaper:octopus:$tariff_name:$gsp_id, which this loop does not write
+// demandshaper:octopus:$tariff_name:$gsp_id, which on emoncms.org is written by a
+// separate script, load_agile_historic.php
 /*
 // ----------------------------------------------------
 // Octopus Agile
